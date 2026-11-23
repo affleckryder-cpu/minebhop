@@ -58,6 +58,10 @@ def renames = [
 		'import net.minecraft.client.gui.GuiGraphics;'      : 'import com.minebhop.gui.GuiGraphics;',
 		// Player#causeFallDamage took a float distance.
 		'minebhop$noFallDamage(double fallDistance'         : 'minebhop$noFallDamage(float fallDistance',
+		// Before 1.21.2 the walk animation is updated at the end of travel(), which the mixin
+		// cancels, so it is updated here or the legs freeze mid-stride. Later versions do it in
+		// aiStep(), where calling it again would double the animation speed.
+		'SourceMoveHandler.travel(player);'                 : 'SourceMoveHandler.travel(player); player.calculateEntityAnimation(player, false);',
 ]
 
 def portSources = tasks.register('portSources', Sync) {

@@ -3,6 +3,15 @@
 All builds share one codebase. A given mod version behaves identically on every Minecraft version
 and both loaders — only the compatibility metadata differs.
 
+## 1.5.1
+
+For Minecraft 1.18.2, 1.19.2, 1.20.1 and 1.21.1, on every loader. The other versions never had
+this bug and stay on 1.5.0.
+
+### Fixed
+- Your character no longer freezes mid-stride, looking like it is always running, in third person
+  and in the inventory screen
+
 ## 1.5.0
 
 ### Added
