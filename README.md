@@ -186,6 +186,14 @@ shows there instead of in chat.
 1000 u/s, runs green to yellow to red, and the level number shows your speed. Standing still, your
 normal XP shows.
 
+### Crouch jump
+
+Crouch in the air and your legs come up instead of your head going down, as in CS: the 0.3 blocks
+between the standing and crouching hitbox go onto how high your feet reach. A jump reaches 1.44
+blocks; jump and crouch near the top and it reaches 1.74, enough to clear fences and walls (1.5).
+Stand up in the air and your legs drop back down where there is room. On by default; turn it off
+with `/bhop set crouchJump false`.
+
 ### Surf
 
 Off by default. Turn it on with `/bhop preset surf`, or `/bhop set surf true` to keep the rest of

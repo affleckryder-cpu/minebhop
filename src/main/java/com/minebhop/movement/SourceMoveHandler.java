@@ -7,9 +7,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -39,6 +41,8 @@ public final class SourceMoveHandler {
 	private static boolean serverNoticeShown;
 	private static boolean serverAllowed;
 	private static boolean surfing;
+	private static Pose lastPose;
+	private static int lastPoseTick;
 	private static final JumpStats jumpStats = new JumpStats();
 
 	/** Called between worlds, so each session starts with fresh per-world state. */
@@ -47,6 +51,7 @@ public final class SourceMoveHandler {
 		serverNoticeShown = false;
 		serverAllowed = false;
 		surfing = false;
+		lastPose = null;
 		jumpStats.cancel();
 		if (MineBhop.configManager() != null) {
 			MineBhop.configManager().clearServerPhysics();
@@ -153,6 +158,8 @@ public final class SourceMoveHandler {
 			ladderMove(player, config, state, scale);
 			return;
 		}
+
+		crouchJump(player, config);
 
 		Vec3 initial = player.getDeltaMovement();
 		SrcVec velocity = new SrcVec(initial.x * scale, initial.y * scale, initial.z * scale);
@@ -361,6 +368,43 @@ public final class SourceMoveHandler {
 			return state.getValue(LadderBlock.FACING).getUnitVec3();
 		}
 		return null;
+	}
+
+	/** Standing hitbox height minus crouching hitbox height: how far a crouch jump lifts the feet. */
+	private static final double CROUCH_LIFT = 1.8 - 1.5;
+
+	/**
+	 * Source's duck jump. Minecraft shrinks a crouching player's hitbox from the top, feet staying
+	 * put, which in the air only lowers the head. Source shrinks it from the bottom while airborne:
+	 * the legs come up and the head stays where it was, so the feet clear more. This moves the player
+	 * up by the difference on the tick after they crouch in the air, and back down when they stand
+	 * up, if there is room below; with no room they stand in place, as vanilla does.
+	 *
+	 * <p>The pose changes at the end of the player's tick, after travel, so a change is seen here one
+	 * tick later. Only a change between two consecutive ticks of Source movement counts, so taking
+	 * over from vanilla (after flying or swimming, say) never moves anyone.
+	 */
+	private static void crouchJump(LocalPlayer player, BhopConfig config) {
+		Pose pose = player.getPose();
+		Pose previous = player.tickCount == lastPoseTick + 1 ? lastPose : null;
+		lastPose = pose;
+		lastPoseTick = player.tickCount;
+		if (!config.crouchJump || previous == null || pose == previous || surfing || player.onGround()) {
+			return;
+		}
+
+		double lift;
+		if (previous == Pose.STANDING && pose == Pose.CROUCHING) {
+			lift = CROUCH_LIFT;
+		} else if (previous == Pose.CROUCHING && pose == Pose.STANDING) {
+			lift = -CROUCH_LIFT;
+		} else {
+			return;
+		}
+		AABB moved = player.getBoundingBox().move(0.0, lift, 0.0);
+		if (player.level().noCollision(player, moved)) {
+			player.setPos(player.getX(), player.getY() + lift, player.getZ());
+		}
 	}
 
 	/** How far above the ramp a surfing player is held, so they never touch the step tips. */

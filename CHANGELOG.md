@@ -3,6 +3,12 @@
 All builds share one codebase. A given mod version behaves identically on every Minecraft version
 and both loaders — only the compatibility metadata differs.
 
+## 1.6.0
+
+### Added
+- **Crouch jump:** crouch in the air to pull your legs up, as in CS. Your feet reach 1.74 blocks
+  instead of 1.44, enough to clear fences and walls. On by default; `crouchJump` turns it off
+
 ## 1.5.1
 
 For Minecraft 1.18.2, 1.19.2, 1.20.1 and 1.21.1, on every loader. The other versions never had

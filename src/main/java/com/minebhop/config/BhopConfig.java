@@ -109,6 +109,12 @@ public class BhopConfig {
 	@Range(min = 0.1, max = 1)
 	public double duckSpeedMultiplier = 0.34;
 
+	@Tunable("Crouching in the air pulls your legs up instead of lowering your head, as in CS: the "
+			+ "difference between the standing and crouching hitbox, 0.3 blocks, is added to how high "
+			+ "your feet reach. Jump and crouch at the top to clear fences and walls. Standing up in the "
+			+ "air lets your legs back down where there is room.")
+	public boolean crouchJump = true;
+
 	// ------------------------------------------------------------------
 	// Bunny hop rules
 	// ------------------------------------------------------------------
